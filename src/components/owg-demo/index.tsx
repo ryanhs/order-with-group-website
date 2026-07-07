@@ -158,7 +158,11 @@ export function OWGDemo() {
 
           {/* Simulation View */}
           {viewMode === "simulation" && hasSimulation && (
-            <SimulationView items={items} simulation={activeExample.simulation!} />
+            <SimulationView
+              items={items}
+              simulation={activeExample.simulation!}
+              simulationType={activeExample.simulationType}
+            />
           )}
 
           {/* Tree View */}
