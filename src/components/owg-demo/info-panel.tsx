@@ -9,10 +9,13 @@ import { Separator } from "@/components/ui/separator";
 import {
   CheckCircle2,
   XCircle,
+  ArrowLeft,
   ArrowRight,
   Users,
   ChevronRight,
   Network,
+  FolderTree,
+  GitFork,
 } from "lucide-react";
 
 interface InfoPanelProps {
@@ -42,12 +45,13 @@ export function InfoPanel({ items, selectedId }: InfoPanelProps) {
   }
 
   const siblings = owg.getSiblings(items, selectedId);
+  const prevItem = owg.getPrevItem(items, selectedId);
   const nextItem = owg.getNextItem(items, selectedId);
+  const parent = owg.getParent(items, selectedId);
+  const children = owg.getChildren(items, selectedId);
   const first = owg.isFirst(items, selectedId);
   const last = owg.isLast(items, selectedId);
-
-  // Find ancestors for hasAncestor demo
-  const ancestors = findAncestors(items, selectedId);
+  const ancestors = owg.getAncestors(items, selectedId);
 
   return (
     <div className="border rounded-lg p-4 space-y-4 min-h-[300px] max-h-[500px] overflow-auto">
@@ -128,60 +132,142 @@ export function InfoPanel({ items, selectedId }: InfoPanelProps) {
 
       <Separator />
 
-      {/* Next Item */}
-      <div>
-        <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1">
-          <ArrowRight className="h-3 w-3" />
-          getNextItem
-        </h4>
-        {nextItem ? (
-          <div className="flex items-center gap-2">
-            <Badge variant="default" className="text-[11px]">
-              {nextItem.id}: {nextItem.title}
+      {/* Prev / Next Item */}
+      <div className="space-y-3">
+        <div>
+          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1">
+            <ArrowLeft className="h-3 w-3" />
+            getPrevItem
+          </h4>
+          {prevItem ? (
+            <div className="flex items-center gap-2">
+              <Badge
+                variant="outline"
+                className="text-[11px] border-amber-400 text-amber-700 dark:text-amber-300"
+              >
+                {prevItem.id}: {prevItem.title}
+              </Badge>
+              <span className="text-[10px] text-muted-foreground">
+                (group-aware traversal)
+              </span>
+            </div>
+          ) : (
+            <Badge variant="secondary" className="text-[11px]">
+              undefined (start of tree)
             </Badge>
-            <span className="text-[10px] text-muted-foreground">
-              (depth-first traversal)
-            </span>
-          </div>
-        ) : (
-          <Badge variant="secondary" className="text-[11px]">
-            undefined (end of tree)
-          </Badge>
-        )}
+          )}
+        </div>
+
+        <div>
+          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1">
+            <ArrowRight className="h-3 w-3" />
+            getNextItem
+          </h4>
+          {nextItem ? (
+            <div className="flex items-center gap-2">
+              <Badge variant="default" className="text-[11px]">
+                {nextItem.id}: {nextItem.title}
+              </Badge>
+              <span className="text-[10px] text-muted-foreground">
+                (group-aware traversal)
+              </span>
+            </div>
+          ) : (
+            <Badge variant="secondary" className="text-[11px]">
+              undefined (end of tree)
+            </Badge>
+          )}
+        </div>
       </div>
 
       <Separator />
 
-      {/* hasAncestor */}
+      {/* Parent & Children */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1">
+            <FolderTree className="h-3 w-3" />
+            getParent
+          </h4>
+          {parent ? (
+            <Badge variant="secondary" className="text-[11px]">
+              {parent.id}: {parent.title}
+            </Badge>
+          ) : (
+            <Badge variant="outline" className="text-[11px] text-muted-foreground">
+              undefined (root)
+            </Badge>
+          )}
+        </div>
+
+        <div>
+          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1">
+            <GitFork className="h-3 w-3" />
+            getChildren ({children.length})
+          </h4>
+          {children.length > 0 ? (
+            <div className="flex flex-wrap gap-1">
+              {children.map((c) => (
+                <Badge key={c.id} variant="secondary" className="text-[11px]">
+                  {c.id}: {c.title}
+                </Badge>
+              ))}
+            </div>
+          ) : (
+            <Badge variant="outline" className="text-[11px] text-muted-foreground">
+              [] (leaf)
+            </Badge>
+          )}
+        </div>
+      </div>
+
+      <Separator />
+
+      {/* getAncestors + hasAncestor */}
       <div>
         <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1">
           <Network className="h-3 w-3" />
-          hasAncestor
+          getAncestors / hasAncestor
         </h4>
         {ancestors.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             Root item — no ancestors
           </p>
         ) : (
-          <div className="space-y-1">
-            {ancestors.map((anc) => (
-              <div key={anc.id} className="flex items-center gap-2 text-xs">
-                <ChevronRight className="h-3 w-3 text-muted-foreground" />
-                <span className="text-muted-foreground">
-                  hasAncestor({selectedId}, {anc.id})
-                </span>
-                <span className="font-mono">→</span>
-                <Badge
-                  variant="default"
-                  className="text-[10px] px-1 py-0 bg-green-600"
-                >
-                  true
-                </Badge>
-                <span className="text-muted-foreground truncate">
-                  ({anc.title})
-                </span>
-              </div>
-            ))}
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-1 text-xs">
+              {ancestors.map((anc) => (
+                <React.Fragment key={anc.id}>
+                  <Badge variant="outline" className="text-[11px]">
+                    {anc.title}
+                  </Badge>
+                  <ChevronRight className="h-3 w-3 text-muted-foreground" />
+                </React.Fragment>
+              ))}
+              <Badge variant="default" className="text-[11px]">
+                {current.title}
+              </Badge>
+            </div>
+            <div className="space-y-1">
+              {ancestors.map((anc) => (
+                <div key={anc.id} className="flex items-center gap-2 text-xs">
+                  <ChevronRight className="h-3 w-3 text-muted-foreground" />
+                  <span className="text-muted-foreground">
+                    hasAncestor({selectedId}, {anc.id})
+                  </span>
+                  <span className="font-mono">→</span>
+                  <Badge
+                    variant="default"
+                    className="text-[10px] px-1 py-0 bg-green-600"
+                  >
+                    true
+                  </Badge>
+                  <span className="text-muted-foreground truncate">
+                    ({anc.title})
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -220,23 +306,4 @@ function StatusBadge({
       </span>
     </div>
   );
-}
-
-/** Walk up the tree to find all ancestors of an item */
-function findAncestors(
-  items: DemoItem[],
-  id: number
-): DemoItem[] {
-  const result: DemoItem[] = [];
-  let current = owg.getItem(items, id);
-  while (current?.parentId != null) {
-    const parent = owg.getItem(items, current.parentId);
-    if (parent) {
-      result.push(parent);
-      current = parent;
-    } else {
-      break;
-    }
-  }
-  return result;
 }

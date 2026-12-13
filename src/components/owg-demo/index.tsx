@@ -17,7 +17,7 @@ import { examples } from "./examples";
 import { DemoItem } from "./types";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { Play, RotateCcw, TreePine, FlaskConical } from "lucide-react";
+import { Play, RotateCcw, SkipBack, TreePine, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import * as owg from "order-with-group";
 
@@ -68,6 +68,13 @@ export function OWGDemo() {
     setSelectedId(traversalOrder[nextIdx]);
   }
 
+  function stepBackTraversal() {
+    if (traversalIndex <= 0) return;
+    const prevIdx = traversalIndex - 1;
+    setTraversalIndex(prevIdx);
+    setSelectedId(traversalOrder[prevIdx]);
+  }
+
   function resetTraversal() {
     setTraversalIndex(-1);
     setSelectedId(null);
@@ -77,7 +84,12 @@ export function OWGDemo() {
     <div className="container mx-auto p-4 space-y-6 max-w-5xl">
       <Card>
         <CardHeader>
-          <CardTitle>order-with-group — Interactive Demo</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            order-with-group — Interactive Demo
+            <Badge variant="secondary" className="text-xs font-mono">
+              v0.2.1
+            </Badge>
+          </CardTitle>
           <CardDescription className="flex flex-wrap gap-1.5">
             {examples.map((exp, i) => (
               <Badge
@@ -133,6 +145,15 @@ export function OWGDemo() {
                 <Button
                   size="sm"
                   variant="outline"
+                  onClick={stepBackTraversal}
+                  disabled={traversalIndex <= 0}
+                >
+                  <SkipBack className="h-3.5 w-3.5" />
+                  Step Back
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
                   onClick={stepTraversal}
                   disabled={traversalOrder.length === 0}
                 >
@@ -150,7 +171,8 @@ export function OWGDemo() {
                 </Button>
                 <span className="text-xs text-muted-foreground ml-2">
                   Uses <code className="bg-muted px-1 rounded">getNextItem()</code>{" "}
-                  depth-first traversal
+                  / <code className="bg-muted px-1 rounded">getPrevItem()</code>{" "}
+                  group-aware traversal
                 </span>
               </>
             )}
@@ -215,7 +237,27 @@ export function OWGDemo() {
             <ApiItem
               name="getNextItem"
               sig="(items, currentId) → OWG_Item | undefined"
-              desc="Next in depth-first traversal"
+              desc="Next in group-aware traversal"
+            />
+            <ApiItem
+              name="getPrevItem"
+              sig="(items, currentId) → OWG_Item | undefined"
+              desc="Previous in group-aware traversal"
+            />
+            <ApiItem
+              name="getParent"
+              sig="(items, currentId) → OWG_Item | undefined"
+              desc="Direct parent item"
+            />
+            <ApiItem
+              name="getChildren"
+              sig="(items, currentId) → OWG_Item[]"
+              desc="Direct children sorted by order"
+            />
+            <ApiItem
+              name="getAncestors"
+              sig="(items, currentId) → OWG_Item[]"
+              desc="Ancestors from root to parent"
             />
             <ApiItem
               name="getFirstChildren"

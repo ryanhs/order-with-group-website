@@ -1,9 +1,6 @@
-export interface DemoItem {
-  id: number;
-  order: number;
-  title?: string;
-  parentId?: number | null;
-}
+import type { OWG_Item } from "order-with-group";
+
+export type DemoItem = OWG_Item<number>;
 
 export type SimulationType = "temperature" | "station" | "checklist" | "batch";
 

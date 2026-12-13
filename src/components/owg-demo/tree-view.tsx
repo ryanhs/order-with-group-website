@@ -51,6 +51,7 @@ function TreeNode({
   depth,
   selectedId,
   siblingIds,
+  prevId,
   nextId,
   onSelect,
 }: {
@@ -58,11 +59,13 @@ function TreeNode({
   depth: number;
   selectedId: number | null;
   siblingIds: Set<number>;
+  prevId: number | null;
   nextId: number | null;
   onSelect: (id: number) => void;
 }) {
   const isSelected = node.id === selectedId;
   const isSibling = siblingIds.has(node.id);
+  const isPrev = node.id === prevId;
   const isNext = node.id === nextId;
   const hasChildren = node.children.length > 0;
 
@@ -75,6 +78,7 @@ function TreeNode({
           "transition-colors duration-100 border border-transparent",
           "hover:bg-accent/50",
           isSelected && "bg-primary/10 border-primary/30 font-medium",
+          isPrev && "border-amber-400 bg-amber-50 dark:bg-amber-950/20",
           isNext && "border-green-400 bg-green-50 dark:bg-green-950/20",
           isSibling && !isSelected && "bg-blue-50/50 dark:bg-blue-950/10"
         )}
@@ -104,6 +108,11 @@ function TreeNode({
 
         {/* Badges */}
         <span className="flex gap-1 ml-auto shrink-0">
+          {isPrev && (
+            <span className="text-[10px] px-1 rounded bg-amber-200 dark:bg-amber-800 text-amber-800 dark:text-amber-200 font-medium">
+              PREV
+            </span>
+          )}
           {isNext && (
             <span className="text-[10px] px-1 rounded bg-green-200 dark:bg-green-800 text-green-800 dark:text-green-200 font-medium">
               NEXT
@@ -125,6 +134,7 @@ function TreeNode({
           depth={depth + 1}
           selectedId={selectedId}
           siblingIds={siblingIds}
+          prevId={prevId}
           nextId={nextId}
           onSelect={onSelect}
         />
@@ -144,6 +154,16 @@ export function TreeView({ items, selectedId, onSelect }: TreeViewProps) {
       return new Set(siblings.map((s) => s.id));
     } catch {
       return new Set<number>();
+    }
+  }, [items, selectedId]);
+
+  const prevId = React.useMemo(() => {
+    if (selectedId == null) return null;
+    try {
+      const prev = owg.getPrevItem(items, selectedId);
+      return prev?.id ?? null;
+    } catch {
+      return null;
     }
   }, [items, selectedId]);
 
@@ -171,18 +191,22 @@ export function TreeView({ items, selectedId, onSelect }: TreeViewProps) {
           depth={0}
           selectedId={selectedId}
           siblingIds={siblingIds}
+          prevId={prevId}
           nextId={nextId}
           onSelect={onSelect}
         />
       ))}
 
       {/* Legend */}
-      <div className="flex gap-4 mt-3 pt-2 border-t text-[11px] text-muted-foreground px-2">
+      <div className="flex flex-wrap gap-4 mt-3 pt-2 border-t text-[11px] text-muted-foreground px-2">
         <span className="flex items-center gap-1">
           <span className="w-2.5 h-2.5 rounded-sm bg-primary/10 border border-primary/30" /> Selected
         </span>
         <span className="flex items-center gap-1">
           <span className="w-2.5 h-2.5 rounded-sm bg-blue-50 dark:bg-blue-950/10 border border-blue-200" /> Siblings
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="w-2.5 h-2.5 rounded-sm bg-amber-50 dark:bg-amber-950/20 border border-amber-400" /> Prev Item
         </span>
         <span className="flex items-center gap-1">
           <span className="w-2.5 h-2.5 rounded-sm bg-green-50 dark:bg-green-950/20 border border-green-400" /> Next Item
