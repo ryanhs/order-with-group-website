@@ -21,9 +21,10 @@ import {
 interface InfoPanelProps {
   items: DemoItem[];
   selectedId: number | null;
+  onSelect?: (id: number) => void;
 }
 
-export function InfoPanel({ items, selectedId }: InfoPanelProps) {
+export function InfoPanel({ items, selectedId, onSelect }: InfoPanelProps) {
   if (selectedId == null) {
     return (
       <div className="border rounded-lg p-6 min-h-[300px] flex items-center justify-center">
@@ -122,7 +123,13 @@ export function InfoPanel({ items, selectedId }: InfoPanelProps) {
             <Badge
               key={s.id}
               variant={s.id === selectedId ? "default" : "secondary"}
-              className="text-[11px]"
+              onClick={s.id === selectedId ? undefined : () => onSelect?.(s.id)}
+              className={cn(
+                "text-[11px]",
+                s.id !== selectedId &&
+                  onSelect &&
+                  "cursor-pointer hover:opacity-80 transition-opacity"
+              )}
             >
               {s.id}: {s.title}
             </Badge>
@@ -143,7 +150,11 @@ export function InfoPanel({ items, selectedId }: InfoPanelProps) {
             <div className="flex items-center gap-2">
               <Badge
                 variant="outline"
-                className="text-[11px] border-amber-400 text-amber-700 dark:text-amber-300"
+                onClick={() => onSelect?.(prevItem.id)}
+                className={cn(
+                  "text-[11px] border-amber-400 text-amber-700 dark:text-amber-300",
+                  onSelect && "cursor-pointer hover:opacity-80 transition-opacity"
+                )}
               >
                 {prevItem.id}: {prevItem.title}
               </Badge>
@@ -165,7 +176,14 @@ export function InfoPanel({ items, selectedId }: InfoPanelProps) {
           </h4>
           {nextItem ? (
             <div className="flex items-center gap-2">
-              <Badge variant="default" className="text-[11px]">
+              <Badge
+                variant="default"
+                onClick={() => onSelect?.(nextItem.id)}
+                className={cn(
+                  "text-[11px]",
+                  onSelect && "cursor-pointer hover:opacity-80 transition-opacity"
+                )}
+              >
                 {nextItem.id}: {nextItem.title}
               </Badge>
               <span className="text-[10px] text-muted-foreground">
@@ -190,7 +208,14 @@ export function InfoPanel({ items, selectedId }: InfoPanelProps) {
             getParent
           </h4>
           {parent ? (
-            <Badge variant="secondary" className="text-[11px]">
+            <Badge
+              variant="secondary"
+              onClick={() => onSelect?.(parent.id)}
+              className={cn(
+                "text-[11px]",
+                onSelect && "cursor-pointer hover:opacity-80 transition-opacity"
+              )}
+            >
               {parent.id}: {parent.title}
             </Badge>
           ) : (
@@ -208,7 +233,15 @@ export function InfoPanel({ items, selectedId }: InfoPanelProps) {
           {children.length > 0 ? (
             <div className="flex flex-wrap gap-1">
               {children.map((c) => (
-                <Badge key={c.id} variant="secondary" className="text-[11px]">
+                <Badge
+                  key={c.id}
+                  variant="secondary"
+                  onClick={() => onSelect?.(c.id)}
+                  className={cn(
+                    "text-[11px]",
+                    onSelect && "cursor-pointer hover:opacity-80 transition-opacity"
+                  )}
+                >
                   {c.id}: {c.title}
                 </Badge>
               ))}
@@ -238,7 +271,14 @@ export function InfoPanel({ items, selectedId }: InfoPanelProps) {
             <div className="flex flex-wrap items-center gap-1 text-xs">
               {ancestors.map((anc) => (
                 <React.Fragment key={anc.id}>
-                  <Badge variant="outline" className="text-[11px]">
+                  <Badge
+                    variant="outline"
+                    onClick={() => onSelect?.(anc.id)}
+                    className={cn(
+                      "text-[11px]",
+                      onSelect && "cursor-pointer hover:opacity-80 transition-opacity"
+                    )}
+                  >
                     {anc.title}
                   </Badge>
                   <ChevronRight className="h-3 w-3 text-muted-foreground" />

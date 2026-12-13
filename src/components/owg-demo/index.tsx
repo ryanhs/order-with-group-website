@@ -17,7 +17,7 @@ import { examples } from "./examples";
 import { DemoItem } from "./types";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { Play, RotateCcw, SkipBack, TreePine, FlaskConical } from "lucide-react";
+import { Play, RotateCcw, SkipBack, TreePine, FlaskConical, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import * as owg from "order-with-group";
 
@@ -68,6 +68,12 @@ export function OWGDemo() {
     setSelectedId(traversalOrder[nextIdx]);
   }
 
+  function handleSelect(id: number) {
+    setSelectedId(id);
+    const idx = traversalOrder.indexOf(id);
+    if (idx >= 0) setTraversalIndex(idx);
+  }
+
   function stepBackTraversal() {
     if (traversalIndex <= 0) return;
     const prevIdx = traversalIndex - 1;
@@ -84,27 +90,52 @@ export function OWGDemo() {
     <div className="container mx-auto p-4 space-y-6 max-w-5xl">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            order-with-group — Interactive Demo
-            <Badge variant="secondary" className="text-xs font-mono">
-              v0.2.1
-            </Badge>
-          </CardTitle>
-          <CardDescription className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="flex items-center gap-2">
+              order-with-group — Interactive Demo
+              <Badge variant="secondary" className="text-xs font-mono">
+                v0.2.1
+              </Badge>
+            </CardTitle>
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+              <a
+                href="https://github.com/ryanhs/order-with-group"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
+              >
+                GitHub <ExternalLink className="h-3 w-3" />
+              </a>
+              <a
+                href="https://www.npmjs.com/package/order-with-group"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
+              >
+                npm <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          </div>
+          <CardDescription className="flex flex-wrap gap-1.5 pt-1">
             {examples.map((exp, i) => (
               <Badge
                 key={exp.label}
-                variant={i === activeExampleIdx ? "default" : "outline"}
+                variant="outline"
                 onClick={() => setExample(i)}
                 className={cn(
                   "hover:cursor-pointer transition-colors",
-                  exp.classname
+                  i === activeExampleIdx
+                    ? exp.badgeClass?.active
+                    : exp.badgeClass?.inactive
                 )}
               >
                 {exp.label}
               </Badge>
             ))}
           </CardDescription>
+          <p className="text-xs text-muted-foreground pt-1">
+            {activeExample.description}
+          </p>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Mode toggle + traversal controls */}
@@ -181,6 +212,7 @@ export function OWGDemo() {
           {/* Simulation View */}
           {viewMode === "simulation" && hasSimulation && (
             <SimulationView
+              key={activeExample.label}
               items={items}
               simulation={activeExample.simulation!}
               simulationType={activeExample.simulationType}
@@ -196,11 +228,7 @@ export function OWGDemo() {
                 <TreeView
                   items={items}
                   selectedId={selectedId}
-                  onSelect={(id) => {
-                    setSelectedId(id);
-                    const idx = traversalOrder.indexOf(id);
-                    if (idx >= 0) setTraversalIndex(idx);
-                  }}
+                  onSelect={handleSelect}
                 />
               </div>
 
@@ -210,7 +238,11 @@ export function OWGDemo() {
               {/* Right: Info Panel */}
               <div>
                 <h4 className="text-sm font-medium mb-2">API Results</h4>
-                <InfoPanel items={items} selectedId={selectedId} />
+                <InfoPanel
+                  items={items}
+                  selectedId={selectedId}
+                  onSelect={handleSelect}
+                />
               </div>
             </div>
           )}

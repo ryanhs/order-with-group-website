@@ -27,7 +27,10 @@ export interface Example {
   label: string;
   description: string;
   items: DemoItem[];
-  classname?: string;
+  badgeClass?: {
+    active: string;
+    inactive: string;
+  };
   /** Discriminator for the simulation visualisation */
   simulationType?: SimulationType;
   /** If present, this example supports simulation mode */

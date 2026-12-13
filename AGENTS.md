@@ -1,16 +1,16 @@
 # order-with-group-website
 
-Static Next.js 15 + React 19 + Tailwind + shadcn/ui interactive demo for `order-with-group`, deployed to `order-with-group.insanasia.id`.
+Static Next.js 16 + React 19 + Tailwind + shadcn/ui interactive demo for `order-with-group`, deployed to `order-with-group.insanasia.id`.
 
 - Companion library repo: `../order-with-group`
 
 ## Commands
 
 - `npm run dev` — `next dev`
-- `npx tsc --noEmit` — TypeScript check
+- `npm run typecheck` — TypeScript check (`tsc --noEmit`)
 - `npm run build` — `next build` (static export to `./out`)
-- `npm run lint` — `next lint`
-- `npm run deploy` — builds and syncs `./out` to `s3://order-with-group.insanasia.id` (`AWS_PROFILE=insanasia`); **never run without explicit user confirmation**
+- `npm run deploy` — builds and uploads `./out` to Cloudflare R2 (`order-with-group-website` bucket) and purges `insanasia.id` cache via `scripts/deploy-r2.mjs`; **never run without explicit user confirmation**
+- `npm run deploy:dry-run` — builds and runs `scripts/deploy-r2.mjs --dry-run`
 
 ## Structure
 
