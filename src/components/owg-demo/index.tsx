@@ -92,6 +92,11 @@ export function OWGDemo() {
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2">
+              <img
+                src="/logo.svg"
+                alt="order-with-group logo"
+                className="h-7 w-7 shrink-0"
+              />
               order-with-group — Interactive Demo
               <Badge variant="secondary" className="text-xs font-mono">
                 v0.2.1
