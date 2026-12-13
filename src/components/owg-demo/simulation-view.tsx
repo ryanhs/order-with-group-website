@@ -736,11 +736,13 @@ function StatBox({
 
 export function SimulationView({ items, simulation, simulationType = "temperature" }: SimulationViewProps) {
   const traversalOrder = useTraversalOrder(items);
-  const [currentStep, setCurrentStep] = useState(-1);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
-  const autoPlayRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
-
   const totalSteps = traversalOrder.length;
+  const [currentStep, setCurrentStep] = useState(totalSteps > 0 ? 0 : -1);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(totalSteps > 1);
+
+  function stopAutoPlay() {
+    setIsAutoPlaying(false);
+  }
 
   function stepForward() {
     setCurrentStep((prev) => {
@@ -763,37 +765,23 @@ export function SimulationView({ items, simulation, simulationType = "temperatur
   }
 
   function toggleAutoPlay() {
-    if (isAutoPlaying) {
-      stopAutoPlay();
-    } else {
-      setIsAutoPlaying(true);
-      autoPlayRef.current = setInterval(() => {
-        setCurrentStep((prev) => {
-          const next = prev + 1;
-          if (next >= totalSteps) {
-            stopAutoPlay();
-            return prev;
-          }
-          return next;
-        });
-      }, 1800);
-    }
+    setIsAutoPlaying((prev) => !prev);
   }
 
-  function stopAutoPlay() {
-    setIsAutoPlaying(false);
-    if (autoPlayRef.current) {
-      clearInterval(autoPlayRef.current);
-      autoPlayRef.current = null;
-    }
-  }
-
-  // Cleanup on unmount
   React.useEffect(() => {
-    return () => {
-      if (autoPlayRef.current) clearInterval(autoPlayRef.current);
-    };
-  }, []);
+    if (!isAutoPlaying || totalSteps <= 1) return;
+    const id = setInterval(() => {
+      setCurrentStep((prev) => {
+        const next = prev + 1;
+        if (next >= totalSteps) {
+          setIsAutoPlaying(false);
+          return prev;
+        }
+        return next;
+      });
+    }, 1800);
+    return () => clearInterval(id);
+  }, [isAutoPlaying, totalSteps]);
 
   const currentItem = currentStep >= 0 ? owg.getItem(items, traversalOrder[currentStep]) : null;
   const nextItem = currentStep >= 0 && currentStep < totalSteps - 1
